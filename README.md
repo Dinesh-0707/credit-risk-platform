@@ -2,6 +2,11 @@
 
 > **Research and educational prototype. Not a real lending approval system.**
 
+## Demo
+![Captioned walkthrough of the dashboard](docs/demo.gif)
+
+The explanation screen uses synthetic records; the other screens show aggregate results from the Kaggle data.
+
 ## Business problem
 A lender wants to estimate the probability that an applicant will have payment difficulties,
 weigh expected margin against credit loss when setting an approval threshold, and see whether the
@@ -11,7 +16,8 @@ model treats applicant groups unevenly.
 
 ## Results
 One run on the Kaggle data, test set of 61,503 applications. Details and recommendation:
-[docs/technical_report.md](docs/technical_report.md).
+[technical report](docs/technical_report.md).
+Full [calibration and fairness report](docs/report/RESULTS.md).
 
 | Model | ROC-AUC | PR-AUC | Brier |
 |---|---|---|---|
@@ -84,6 +90,7 @@ calibration plots, group error rates, PSI, expected loss and profit.
 | `tests/` | leakage, unit and end-to-end tests |
 | `docs/` | architecture, data dictionary, validation, model card, report, demo script |
 
-## Deliverables still to do
-- [ ] Check the competition terms before publishing results, tables or plots
-- [ ] Record the demo video ([script](docs/demo_script.md))
+## Possible next steps
+- Validate out of time on a dated dataset.
+- Confirm the reweighing mitigation on fresh data.
+- Record a narrated video ([script](docs/demo_script.md)).

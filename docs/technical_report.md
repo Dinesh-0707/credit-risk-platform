@@ -2,8 +2,8 @@
 
 > Research and educational prototype. Not a real lending approval system.
 
-Figures are from one run (seed 42) on the Kaggle Home Credit Default Risk data. Full tables:
-`docs/results/` (git-ignored), produced by `python -m creditrisk.pipeline` and
+Figures are from one run (seed 42) on the Kaggle Home Credit Default Risk data. Full tables and plots:
+[report/RESULTS.md](report/RESULTS.md), a copy of the run's `docs/results/`, produced by `python -m creditrisk.pipeline` and
 `python -m creditrisk.supplementary`. Money is in the dataset's unstated currency.
 
 ## Summary
@@ -40,6 +40,8 @@ Split: 184,506 train, 61,502 calibration, 61,503 test.
   tenth defaults at 0.9%.
 - Mean predicted PD is 8.0% against 8.1% observed. Platt scaling was selected, but it changes log loss
   and Brier score by almost nothing: the uncalibrated model was already well calibrated.
+
+![Calibration](report/calibration.png)
 
 ## 3. Which behaviours go with higher risk?
 
@@ -84,6 +86,8 @@ margin and LGD. Across LGD 0.30 to 0.75 and margin 0.05 to 0.20, the threshold r
 0.40 and approval from 62% to 99%.
 
 "Approve all" means everyone in this sample, who had all already been granted credit.
+
+![Policy curve](report/policy_curve.png)
 
 ## 6. Fairness
 

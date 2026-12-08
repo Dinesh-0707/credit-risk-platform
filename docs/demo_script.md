@@ -1,5 +1,8 @@
 # Demo video script (about 3 minutes)
 
+A silent captioned walkthrough is in [demo.gif](demo.gif). This script is for a narrated version.
+In a public recording, do not show real applicants' records: use the synthetic demo for that screen.
+
 Record with Windows Snipping Tool (video mode) or OBS, after a run on real data.
 Do not record the synthetic demo as if it showed results.
 
