@@ -36,3 +36,12 @@ Gender, age, family status, children and income type are not inputs.
 ## Monitoring that a real deployment would need
 Score and feature PSI each period, observed vs predicted default by vintage and group, approval
 rate by group, override rate, and a documented retraining and rollback trigger.
+
+## Web form model
+
+The application form on the web demo uses a separate, smaller logistic regression
+(`src/creditrisk/form_model.py`), because a form cannot supply the full feature set.
+Test ROC-AUC 0.746, Brier 0.0684. At PD 0.18 it declines
+16.8% of repaying applicants under 30 and 3.0% aged 60 and over.
+It relies heavily on the external score. Its approve / review / decline bands are illustrative, and
+the review boundary (half the break-even risk) is an arbitrary choice, not an optimised one.

@@ -1,8 +1,11 @@
-# Explainable Credit Risk and Lending Decision Platform
+# Lending Decision Lab
 
 > **Research and educational prototype. Not a real lending approval system.**
 
 ## Demo
+**[Live web demo](https://dinesh-0707.github.io/credit-risk-platform/)** (React, runs in the browser).
+The animation below shows the local Streamlit dashboard.
+
 ![Captioned walkthrough of the dashboard](docs/demo.gif)
 
 The explanation screen uses synthetic records; the other screens show aggregate results from the Kaggle data.
@@ -86,6 +89,7 @@ calibration plots, group error rates, PSI, expected loss and profit.
 | `src/creditrisk/` | pipeline and library |
 | `models/` | trained artefacts (git-ignored) |
 | `api/`, `dashboard/` | FastAPI service, Streamlit app |
+| `web/` | React demo for GitHub Pages ([details](web/README.md)) |
 | `notebooks/` | results review |
 | `tests/` | leakage, unit and end-to-end tests |
 | `docs/` | architecture, data dictionary, validation, model card, report, demo script |

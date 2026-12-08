@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "creditrisk"
 version = "0.1.0"
-description = "Explainable credit risk and lending decision research prototype"
+description = "Lending Decision Lab: credit risk research prototype, not a lending system"
 requires-python = ">=3.12"
 
 [tool.setuptools.packages.find]

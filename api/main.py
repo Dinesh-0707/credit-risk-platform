@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from creditrisk import DISCLAIMER, SYNTHETIC_WARNING
 from creditrisk.service import Scorer
 
-app = FastAPI(title="Credit risk research prototype", description=DISCLAIMER)
+app = FastAPI(title="Lending Decision Lab", description=DISCLAIMER)
 
 
 @lru_cache

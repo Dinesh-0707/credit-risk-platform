@@ -1,4 +1,4 @@
-"""Explainable credit risk research prototype. Not a real lending system."""
+"""Lending Decision Lab: credit risk research prototype. Not a real lending system."""
 
 DISCLAIMER = (
     "Research and educational prototype. NOT a real lending approval system. "

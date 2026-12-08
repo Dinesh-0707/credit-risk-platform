@@ -11,8 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from creditrisk import DISCLAIMER, SYNTHETIC_WARNING, policy  # noqa: E402
 from creditrisk.service import Scorer  # noqa: E402
 
-st.set_page_config(page_title="Credit risk research prototype", layout="wide")
-st.title("Explainable credit risk: research prototype")
+st.set_page_config(page_title="Lending Decision Lab", layout="wide")
+st.title("Lending Decision Lab")
 st.warning(DISCLAIMER)
 
 try:
