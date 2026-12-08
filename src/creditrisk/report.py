@@ -1,0 +1,136 @@
+"""Turn measured outputs into RESULTS.md and plots. No hand-typed numbers."""
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from . import DISCLAIMER, SYNTHETIC_WARNING  # noqa: E402
+
+
+def md_table(frame, digits=4):
+    def cell(v):
+        if v is None or (isinstance(v, float) and pd.isna(v)):
+            return "-"
+        if isinstance(v, float):
+            return f"{v:,.0f}" if abs(v) >= 1000 else f"{v:.{digits}f}"
+        return str(v)
+
+    lines = ["| " + " | ".join(frame.columns) + " |", "|" + "---|" * len(frame.columns)]
+    lines += ["| " + " | ".join(cell(v) for v in row) + " |" for row in frame.itertuples(index=False)]
+    return "\n".join(lines)
+
+
+def plots(out_dir, calibrations, policy_curve, threshold, importance, synthetic):
+    tag = " [SYNTHETIC DATA]" if synthetic else ""
+    fig, ax = plt.subplots(figsize=(6, 5))
+    top = max(max(t["mean_pd"].max(), t["observed"].max()) for t in calibrations.values()) * 1.05
+    ax.plot([0, top], [0, top], "k--", lw=1, label="perfect")
+    for name, table in calibrations.items():
+        ax.plot(table["mean_pd"], table["observed"], marker="o", label=name)
+    ax.set(xlabel="Mean predicted PD", ylabel="Observed default rate", title="Calibration on test set" + tag)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(out_dir / "calibration.png", dpi=130)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.plot(policy_curve["threshold"], policy_curve["expected_profit"], label="expected (model PD)")
+    ax.plot(policy_curve["threshold"], policy_curve["backtest_profit"], label="backtest (observed outcomes)")
+    ax.axvline(threshold, color="grey", ls=":", label=f"chosen threshold {threshold:.3f}")
+    ax.set(xlabel="Approval threshold (PD)", ylabel="Profit, currency units", title="Policy curve, assumed economics" + tag)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(out_dir / "policy_curve.png", dpi=130)
+    plt.close(fig)
+
+    top20 = importance.head(20).iloc[::-1]
+    fig, ax = plt.subplots(figsize=(7, 6))
+    ax.barh(top20["feature"], top20["mean_abs_shap"])
+    ax.set(xlabel="Mean |SHAP| (log-odds)", title="Global drivers" + tag)
+    fig.tight_layout()
+    fig.savefig(out_dir / "shap_importance.png", dpi=130)
+    plt.close(fig)
+
+
+def recommendation(summary, fairness_table):
+    p = summary["policy"]
+    low, high = p["uplift_ci95"]
+    lines = []
+    if low > 0:
+        lines.append(
+            f"Under the stated assumptions, declining applicants with PD >= {p['threshold']:.3f} improves "
+            f"backtest profit over approving everyone by {p['uplift']:,.0f} currency units "
+            f"(95% bootstrap CI {low:,.0f} to {high:,.0f}) on the test set, approving {p['test']['approval_rate']:.1%}."
+        )
+    else:
+        lines.append(
+            f"No threshold change is recommended: at PD >= {p['threshold']:.3f} the backtest profit difference "
+            f"against approving everyone is {p['uplift']:,.0f} (95% CI {low:,.0f} to {high:,.0f}), "
+            "which does not exclude zero or a loss."
+        )
+    if "approval_ratio_to_highest" in fairness_table:
+        flagged = fairness_table[fairness_table["approval_ratio_to_highest"] < 0.8]
+        if len(flagged):
+            names = ", ".join(f"{r.attribute}={r.group} ({r.approval_ratio_to_highest:.2f})" for r in flagged.itertuples())
+            lines.append(
+                f"**Do not adopt without a fairness review.** Approval ratio below 0.80 of the highest group for: {names}. "
+                "The 0.80 figure is a screening heuristic, not a legal test."
+            )
+        else:
+            lines.append("No reported group falls below 0.80 of the highest group's approval rate. "
+                         "This does not show the model is fair.")
+    if "good_declined_rate" in fairness_table:
+        gaps = []
+        for attribute, g in fairness_table.dropna(subset=["good_declined_rate"]).groupby("attribute", sort=False):
+            high = g.loc[g["good_declined_rate"].idxmax()]
+            low_group = g.loc[g["good_declined_rate"].idxmin()]
+            gaps.append(f"{attribute}: {high['group']} {high['good_declined_rate']:.1%} "
+                        f"vs {low_group['group']} {low_group['good_declined_rate']:.1%}")
+        lines.append("Approval ratios can hide unequal errors. Share of applicants who repaid but would be declined, "
+                     "highest vs lowest group: " + "; ".join(gaps) + ".")
+    lines.append(
+        "Any use beyond research would first need: out-of-time validation, real loss and pricing data, "
+        "reject inference, and legal and model-risk review."
+    )
+    return "\n\n".join(lines)
+
+
+def write_results(out_dir, summary, tables, synthetic):
+    p = summary["policy"]
+    parts = ["# Measured results", f"> {DISCLAIMER}"]
+    if synthetic:
+        parts.append(f"> **{SYNTHETIC_WARNING}**")
+    parts += [
+        "Generated by `python -m creditrisk.pipeline`. Do not edit by hand.",
+        f"Rows: train {summary['rows']['train']:,}, calibration {summary['rows']['calibration']:,}, "
+        f"test {summary['rows']['test']:,}.",
+        "## Policy recommendation", recommendation(summary, tables["fairness"]),
+        "## 1. Model comparison (test set, uncalibrated)", md_table(tables["model_comparison"]),
+        f"Champion: **{summary['champion']}**, chosen on training-set cross-validation only. "
+        f"Test ROC-AUC 95% CI {summary['auc_ci95'][0]:.4f} to {summary['auc_ci95'][1]:.4f}.",
+        "## 2. Calibration", f"Method chosen on the calibration set: **{summary['calibration_method']}**.",
+        md_table(tables["calibration_methods"]), "![Calibration](calibration.png)",
+        "## 3. Risk ranking", md_table(tables["lift"]),
+        "## 4. Drivers of risk", md_table(tables["importance"].head(20)), "![SHAP](shap_importance.png)",
+        "## 5. Applicants with limited credit history", md_table(tables["segments"]),
+        "## 6. Lending policy",
+        f"Assumptions (not measured): LGD {p['lgd']}, EAD {p['ead']}, margin {p['margin']}. "
+        f"Analytic break-even PD {p['break_even_pd']:.3f}. Threshold chosen on the calibration set: {p['threshold']:.3f}.",
+        md_table(tables["policy_points"]), "![Policy](policy_curve.png)",
+        "### Sensitivity to assumptions", md_table(tables["sensitivity"]),
+        "## 7. Fairness", md_table(tables["fairness"]),
+        "### Proxy check", "Protected attributes are not inputs. AUC at which the inputs recover them:",
+        md_table(tables["proxy"]),
+        "## 8. Stability",
+        "The dataset has no application date, so **no out-of-time validation was performed**.",
+        f"PSI of the score, train vs test split: {summary['psi_score_train_test']:.4f} (a sanity check only).",
+    ]
+    if "psi_unlabelled" in tables:
+        parts += [
+            f"PSI of the score, train vs Kaggle `application_test`: {summary['psi_score_unlabelled']:.4f}. "
+            "That file is a different sample, not a verified later time period.",
+            md_table(tables["psi_unlabelled"].head(15)),
+        ]
+    parts += ["## 9. As-of-date audit", md_table(tables["leakage_audit"])]
+    (out_dir / "RESULTS.md").write_text("\n\n".join(parts) + "\n", encoding="utf-8")

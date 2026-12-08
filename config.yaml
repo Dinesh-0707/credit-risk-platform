@@ -1,0 +1,33 @@
+seed: 42
+
+split:            # stratified on TARGET; the dataset has no application date
+  test: 0.20
+  calibration: 0.20
+
+training:
+  cv_folds: 5
+  logistic_c_grid: [0.01, 0.1, 1.0]
+  champion_min_auc_gain: 0.005   # LightGBM must beat logistic regression by this (CV) to be chosen
+  lightgbm:
+    n_estimators: 4000
+    learning_rate: 0.02
+    num_leaves: 31
+    min_child_samples: 100
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    reg_lambda: 5.0
+  early_stopping_rounds: 100
+
+evaluation:
+  bootstrap_samples: 300
+  min_group_size: 200
+  min_group_events: 20
+
+# ASSUMPTIONS, not measurements. The dataset holds no recovery, pricing or cost data.
+policy:
+  lgd: 0.45       # share of exposure lost when an applicant has payment difficulties
+  ead: 1.00       # exposure at default as a share of AMT_CREDIT
+  margin: 0.10    # lifetime net margin on a repaid loan as a share of AMT_CREDIT
+  sensitivity_lgd: [0.30, 0.45, 0.60, 0.75]
+  sensitivity_margin: [0.05, 0.10, 0.15, 0.20]

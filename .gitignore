@@ -1,0 +1,15 @@
+data/raw/
+data/processed/
+data/demo/
+models/*.joblib
+docs/results/*
+!docs/results/.gitkeep
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.duckdb
+kaggle.json
+.env
