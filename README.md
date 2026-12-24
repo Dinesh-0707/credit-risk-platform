@@ -1,6 +1,6 @@
-![Credit Risk Decision Lab: Calibrated default risk, explanations, fairness checks and policy simulation](docs/assets/banner.svg)
+![Credit Risk Platform: Calibrated default risk, explanations, fairness checks and policy simulation](docs/assets/banner.svg)
 
-# Credit Risk Decision Lab
+# Credit Risk Platform
 
 **Calibrated default risk, explanations, fairness checks and policy simulation**
 
